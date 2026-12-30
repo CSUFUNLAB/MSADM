@@ -1,0 +1,59 @@
+# MSADM
+
+Reproduction code for **MSADM: Large Language Model (LLM) Assisted End-to-End Network Health Management Based on Multi-Scale Semanticization**.
+
+MSADM summarizes network measurements at multiple scales, classifies faults and intrusions, and uses a local language model to generate a network health report. This reconstruction uses revised data splits and approximates parts of the original semanticization pipeline. Results may differ from the paper.
+
+## Installation
+
+Use Python 3.10. Report generation also requires a local [Ollama](https://ollama.com/) instance with the selected model installed.
+
+```bash
+git clone https://github.com/CSUFUNLAB/MSADM.git
+cd MSADM
+python -m pip install -r requirements.txt -r requirements-eval.txt
+```
+
+## Data
+
+- **Network faults** — The experiments use custom [ns-3](https://www.nsnam.org/) simulations. The simulator website provides the software only. No public download has been verified for the experiment traces.
+- **Intrusion detection** — [CSE-CIC-IDS2018 at UNB](https://www.unb.ca/cic/datasets/ids-2018.html) provides the source dataset. The recovered training pipeline expects a processed 79-feature archive. Its equivalence to the NF variant named in the paper is unverified.
+
+Datasets and checkpoints are excluded. To run training, obtain the prepared files from the project maintainers through [GitHub Issues](https://github.com/CSUFUNLAB/MSADM/issues). Set `DATA` to the parent directory of the following files.
+
+```text
+ns3/temp/train9to12/<class>/*.csv
+ns3/temp/val9to12/<class>/*.csv
+IDS-2018/all_dataset.npz
+IDS-2018/dataset.csv
+```
+
+NS-3 samples contain 96 time steps and 48 columns without a header. The IDS archive needs arrays named `data`, `label` and `attack_cat_examples`. The CSV header supplies feature names.
+
+## Training and evaluation
+
+Run either task independently. Each run saves the best checkpoint, split manifests, predictions and evaluation metrics in a new directory. Add `--smoke` for a one-epoch check or `--device cuda:0` for GPU training.
+
+```bash
+DATA=/path/to/data
+python reproduce.py --root "$DATA" --task ns3 --output runs/ns3
+python reproduce.py --root "$DATA" --task ids --output runs/ids
+```
+
+## Report generation
+
+Use a trained checkpoint and a single sample to generate a report.
+
+```bash
+python reproduce.py --checkpoint runs/ns3 --predict "$DATA/ns3/temp/val9to12/out/out_97_9.csv" --ollama llama3:latest
+```
+
+For historical experiments, `replay.py` checks archived weights against saved predictions. The following group-level workflow uses archived NS-3 predictions in `ns3/results/MSADM/final_result/detailed_predictions.csv` and cached features in `ns3/temp/test_data/math/`. It requires a separate English reference file for scoring.
+
+```bash
+python generate.py --root "$DATA" --group congest_1046 --style structured --ollama llama3:latest --output report.json
+python evaluate.py --input report.json --reference reference.json
+python evaluate.py --input report.json --reference reference.json --bleu-audit
+```
+
+Provide `group`, `language` (`en`), `origin` and `reference` in the reference JSON. The first evaluation reports ROUGE and BLEU. The second verifies BLEU with SacreBLEU. Original expert references are unavailable.

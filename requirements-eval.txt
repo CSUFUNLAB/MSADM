@@ -1,0 +1,2 @@
+# Optional verification and corpus BLEU. The original evaluator uses only Python.
+sacrebleu==2.5.1
