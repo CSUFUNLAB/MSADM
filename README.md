@@ -1,6 +1,6 @@
 # MSADM
 
-Reproduction code for **MSADM: Large Language Model (LLM) Assisted End-to-End Network Health Management Based on Multi-Scale Semanticization**.
+**MSADM: Large Language Model (LLM) Assisted End-to-End Network Health Management Based on Multi-Scale Semanticization**.
 
 MSADM summarizes network measurements at multiple scales, classifies faults and intrusions, and uses a local language model to generate a network health report. This reconstruction uses revised data splits and approximates parts of the original semanticization pipeline. Results may differ from the paper.
 
