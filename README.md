@@ -16,7 +16,7 @@ python -m pip install -r requirements.txt -r requirements-eval.txt
 
 ## Data
 
-- **Network faults** — The experiments use custom [ns-3](https://www.nsnam.org/) simulations. The simulator website provides the software only. No public download has been verified for the experiment traces.
+- **Network faults** — The experiments use custom [ns-3](https://www.nsnam.org/) simulations. 
 - **Intrusion detection** — [CSE-CIC-IDS2018 at UNB](https://www.unb.ca/cic/datasets/ids-2018.html) provides the source dataset. The recovered training pipeline expects a processed 79-feature archive. Its equivalence to the NF variant named in the paper is unverified.
 
 Datasets and checkpoints are excluded. To run training, obtain the prepared files from the project maintainers through [GitHub Issues](https://github.com/CSUFUNLAB/MSADM/issues). Set `DATA` to the parent directory of the following files.
