@@ -2,6 +2,10 @@
 
 **MSADM: Large Language Model (LLM) Assisted End-to-End Network Health Management Based on Multi-Scale Semanticization**.
 
+In heterogeneous networks, the normal range of a metric can vary widely across devices, making a single alarm threshold unreliable. The paper uses unsupervised learning to adapt the scales of network measurements, then combines a semantic rule tree with attention to detect anomalies and describe the state of key metrics. A large language model uses these descriptions and the diagnosis to explain possible faults and suggest improvements to network operators.
+
+[简体中文](README.zh-CN.md)
+
 MSADM summarizes network measurements at multiple scales, classifies faults and intrusions, and uses a local language model to generate a network health report. This reconstruction uses revised data splits and approximates parts of the original semanticization pipeline. Results may differ from the paper.
 
 ## Installation
