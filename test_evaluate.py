@@ -106,6 +106,17 @@ class BleuAuditTests(unittest.TestCase):
 
 
 class EvidenceTests(unittest.TestCase):
+    def test_paired_prompts(self):
+        from generate import render_sample
+        sample = dict(prediction="normal", evidence=["Delay is high."], task="Assess.")
+        full = json.loads(render_sample(sample))
+        raw = json.loads(render_sample(sample, "no_semantic", {"delay": 10}))
+        direct = json.loads(render_sample(sample, "no_cot"))
+        self.assertEqual(raw, dict(full, evidence={"feature_means": {"delay": 10}}))
+        self.assertEqual(direct, dict(full, task=direct["task"]))
+        self.assertNotEqual(full["task"], direct["task"])
+        self.assertEqual(sample["task"], "Assess.")
+
     def test_structured_output(self):
         plan = dict(diagnosis="congestion", check="Inspect drops", action="Test shaping.",
                     rollback="Revert if delay worsens")

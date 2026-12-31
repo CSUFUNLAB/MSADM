@@ -363,6 +363,7 @@ def run(args):
                                  groups=groups, classes=classes, features=names,
                                  numpy=np.__version__, torch=torch.__version__))
         save("rules.json", rules)
+        np.save(out / "means.npy", values, allow_pickle=False)
         save("history.json", history)
         save("metrics.json", results)
         save("splits.json", dict(zip(("train", "val", "test"), [a[2] for a in parts])))
@@ -403,22 +404,6 @@ def predict(folder, sample):
     logits, scores = model(torch.from_numpy(z))
     return semantic_prompt(names, classes, rules, states[0], values[0],
                            scores.argmax(1).item(), logits.sigmoid().item())
-
-
-def local_report(prompt, model):
-    """Explicit opt-in to a loopback Ollama server. The result is only printed."""
-    from http.client import HTTPConnection
-    client = HTTPConnection("127.0.0.1", 11434, timeout=180)
-    try:
-        payload = json.dumps(dict(model=model, stream=False, prompt=json.dumps(prompt),
-                                  options={"temperature": 0}))
-        client.request("POST", "/api/generate", payload, {"Content-Type": "application/json"})
-        response = client.getresponse()
-        if response.status != 200:
-            raise RuntimeError(f"Ollama returned HTTP {response.status}")
-        return json.loads(response.read())["response"]
-    finally:
-        client.close()
 
 
 def arguments():
@@ -466,6 +451,7 @@ if __name__ == "__main__":
             prompt = predict(options.checkpoint, options.predict)
             print(json.dumps(prompt, indent=2))
             if options.ollama:
-                print(local_report(prompt, options.ollama))
+                from generate import generate, render_sample
+                print(generate(render_sample(prompt), options.ollama)["report"])
         else:
             run(options)

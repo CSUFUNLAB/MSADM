@@ -61,3 +61,17 @@ python evaluate.py --input report.json --reference reference.json --bleu-audit
 ```
 
 参考 JSON 文件需包含 `group`、`language`（取值为 `en`）、`origin` 和 `reference`。第一条评估命令输出 ROUGE 和 BLEU，第二条使用 SacreBLEU 复核 BLEU。原始专家参考报告尚未找回。
+
+## 消融实验（图 9）
+
+在独立的代码目录中运行，避免旧数据目录中的同名脚本干扰 Python 导入。每次使用新的输出目录。第一条命令包含完整模型训练，无需重复运行上文的单独训练命令。
+
+```bash
+python ablation.py scaling --root "$DATA" --task ns3 --output runs/paired
+python ablation.py reports --run runs/paired/full --models llama3:latest --reference refs/*.json --output runs/reports
+```
+
+- **数据缩放**。两次训练使用相同种子和数据划分。对照组关闭学习得到的缩放掩码，保留仅在训练集上拟合的标准化。用 `--task ids` 切换到入侵检测，添加 `--smoke` 可快速试跑。`summary.csv` 汇总检测和分类的准确率、召回率及 F1，取值为 0 到 1。
+- **语义化和 CoT 提示**。读取新训练的完整模型目录中的 `means.npy` 和 `prompts.jsonl`。按上文格式为选中的每个测试样本各准备一份英文参考，`group` 填写 `splits.json` 中对应的测试 ID 字符串。历史场景级样例的 ID 不适用于此流程。仅评估提供了参考的样本。`--models` 后可列出多个本地模型标签。
+
+完整组使用语义证据和分步分析指令。两组对照复用相同预测，分别用特征均值替代语义证据，或移除分步分析指令。提示词为重建版本。参考答案和样本 ID 均不传给模型。输出包括报告原文、逐样本分数，以及按模型和版本汇总的 ROUGE-1/2/L 平均 F1（0–100）。

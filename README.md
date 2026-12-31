@@ -61,3 +61,17 @@ python evaluate.py --input report.json --reference reference.json --bleu-audit
 ```
 
 Provide `group`, `language` (`en`), `origin` and `reference` in the reference JSON. The first evaluation reports ROUGE and BLEU. The second verifies BLEU with SacreBLEU. Original expert references are unavailable.
+
+## Ablation experiments (Figure 9)
+
+Run from this repository, outside the historical data directory. Use new output directories. The first command trains both models, so you can skip the standalone training command above.
+
+```bash
+python ablation.py scaling --root "$DATA" --task ns3 --output runs/paired
+python ablation.py reports --run runs/paired/full --models llama3:latest --reference refs/*.json --output runs/reports
+```
+
+- **Scaling.** The two runs share the seed and splits. The control disables the learned scaling mask while retaining train-only standardization. Use `--task ids` for intrusion detection or add `--smoke` for a short test. See `summary.csv` for detection and classification accuracy, recall and F1 (fractions).
+- **Semanticization and CoT.** Use a new full run containing `means.npy` and `prompts.jsonl`. Provide one English reference per selected test sample in the format above. Set `group` to its exact test ID from `splits.json`, as a string. The archived group-level example uses different IDs. Only the selected samples are evaluated. Supply multiple local model tags after `--models` to compare models.
+
+For each prediction, the full prompt uses semantic evidence and staged instructions. The two controls independently replace semantic evidence with feature means or remove the staged instructions. These are reconstructed prompts. References and IDs stay outside the model input. The output includes raw reports, per-sample scores and mean ROUGE-1/2/L F1 by model and variant (0–100).

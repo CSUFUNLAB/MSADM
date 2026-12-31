@@ -205,6 +205,22 @@ def plan_review_flags(response):
             if re.search(r"\d\s*(?:%|percent\b)", plan[field], re.IGNORECASE)]
 
 
+def render_sample(sample, style="full", numeric=None):
+    """Keep the classifier output and requested report format fixed across variants."""
+    data = dict(sample)
+    if style == "no_semantic":
+        if not numeric:
+            raise ValueError("Missing numerical evidence")
+        data["evidence"] = {"feature_means": numeric}
+    elif style not in ("full", "no_cot"):
+        raise ValueError(style)
+    if style != "no_cot":
+        data["task"] += (" Before answering, assess the evidence, check alternatives, "
+                         "then select a diagnosis and a suitable action.")
+    data["task"] += " Return only a concise English incident report in at most 120 words."
+    return json.dumps(data, allow_nan=False)
+
+
 def generate(prompt, model, schema=None):
     conn = HTTPConnection("127.0.0.1", 11434, timeout=300)
     options = dict(temperature=0, seed=42, num_ctx=4096, num_predict=400)
